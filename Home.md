@@ -6,5 +6,3 @@ and to provide JSON state information to display that data in neuroglancer with 
 This usually involves a two step process:
 1. Convert the data to the appropriate format. Generally in the `precompute` package.
 2. Create a JSON state for that data. See the `state_generator` module.
-
-## Contents
