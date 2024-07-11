@@ -1,5 +1,3 @@
-# Examples
-
 The following will contain examples for converting and viewing data. You can paste the linked JSON into https://neuroglancer-demo.appspot.com to view it.
 
 ## Creating the state for a tomogram layer

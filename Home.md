@@ -1,5 +1,3 @@
-# Cryo ET Data in Neuroglancer
-
 This Python package is designed to convert data into the neuroglancer precomputed format,
 and to provide JSON state information to display that data in neuroglancer with the desired settings.
 
