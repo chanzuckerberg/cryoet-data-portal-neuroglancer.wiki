@@ -326,3 +326,107 @@ json.dump(output, "output.json")
 ```
 
 </details>
+
+## Converting a set of points and creating a state
+
+```Python
+
+import json
+
+import ndjson
+from typing import Any
+from cryoet_data_portal_neuroglancer.precompute.points import (
+    encode_annotation,
+)
+from cryoet_data_portal_neuroglancer.state_generator import (
+    generate_point_layer,
+    combine_json_layers,
+)
+from pathlib import Path
+
+
+def load_data(
+    metadata_path: Path, annotations_path: Path
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Load in the metadata (json) and annotations (ndjson) files."""
+    with open(metadata_path, mode="r") as f:
+        metadata = json.load(f)
+    with open(annotations_path, mode="r") as f:
+        annotations = ndjson.load(f)
+    return metadata, annotations
+
+
+JSON_PATH = Path(
+    r"/media/starfish/LargeSSD/data/cryoET/data/10000_TS_26/Annotations/sara_goetz-fatty_acid_synthase-1.0.json"
+)
+
+OUTPUT_PATH = Path(r"/media/starfish/LargeSSD/data/cryoET/data/new_fatty_acid_synthase")
+
+metadata, data = load_data(JSON_PATH, JSON_PATH.with_suffix(".ndjson"))
+
+encode_annotation(data, metadata, OUTPUT_PATH, 1.0, shard_by_id=None)
+
+SOURCE = "http://127.0.0.1:9000/new_fatty_acid_synthase/"
+
+output = generate_point_layer(
+    source=SOURCE,
+    name="Test Points",
+    color="#FF00FF",
+    point_size_multiplier=1.2,
+    is_instance_segmentation=True,
+)
+json.dump(output, open("point_layer.json", "w"), indent=2)
+
+```
+
+<details>
+<summary>See JSON state for this layer</summary>
+
+```JSON
+
+{
+      "type": "annotation",
+      "name": "Test Points",
+      "source": {
+        "url": "precomputed://http://127.0.0.1:9000/new_fatty_acid_synthase/",
+        "transform": {
+          "outputDimensions": {
+            "x": [
+              1.0,
+              "m"
+            ],
+            "y": [
+              1.0,
+              "m"
+            ],
+            "z": [
+              1.0,
+              "m"
+            ]
+          },
+          "inputDimensions": {
+            "x": [
+              1.0,
+              "m"
+            ],
+            "y": [
+              1.0,
+              "m"
+            ],
+            "z": [
+              1.0,
+              "m"
+            ]
+          }
+        }
+      },
+      "tab": "rendering",
+      "visible": true,
+      "shader": "#uicontrol float pointScale slider(min=0.01, max=2.0, step=0.01)\n#uicontrol float opacity slider(min=0.0, max=1.0, step=0.01)\n\nvoid main() {\n  if (opacity == 0.0) discard;\n  setColor(vec4(prop_color(), opacity));\n  setPointMarkerSize(pointScale * prop_diameter());\n  setPointMarkerBorderWidth(0.1);\n  setPointMarkerBorderColor(vec4(0.0, 0.0, 0.0, opacity));\n}",
+      "shaderControls": {
+        "pointScale": 1.2,
+        "opacity": 1.0
+      }
+    }
+
+```
