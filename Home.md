@@ -16,4 +16,4 @@ poetry install
 
 ## Usage
 
-See [examples](Examples.md) for how to use the package.
+See [examples](../Examples) for how to use the package.
