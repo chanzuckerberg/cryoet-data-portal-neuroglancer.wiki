@@ -23,11 +23,15 @@ The final output is a multi-resolution mesh in the neuroglancer precomputed form
 ### Limitations
 
 - The number of levels of detail may not be fully reached in the final multi-resolution mesh. This is related to the size of the input segmentation volume, the minumum size of an output chunk in the multi-resolution mesh, and the number of levels of detail requested.
-  - Possible solutions: Automatically reduce the minimum size of an output chunk in the multi-resolution mesh to try and get more levels of detail. However, if the chunk size becomes too small, the process may take a long time to complete, and possibly run out of memory.
+  - Solution: Automatically reduce the minimum size of an output chunk in the multi-resolution mesh to try and match the requested levels of detail. However, it has to be capped at a certain point, because if the octree structure is too fine, visible artifacts may appear in the mesh.
 
 ## Case 2: GLB mesh
 
-This is in progress. The mesh co-ordinates in this case will likely be in pixel space. A main concern is if anything needs to be visible in the 3D view.
+The mesh co-ordinates in this case are in pixel space. Nothing needs to be visible in the 3D viewer for this case.
+
+### Final output
+
+A segmentation layer with the multi-resolution mesh attached to it. The mesh is in the neuroglancer precomputed format, and the segmentation layer has no image data in it. Neuroglancer supports this. The image source can be deactivated, and the mesh source should not be deactivated. The segmentation layer should have label 1 visible to view the mesh.
 
 ## Case 3: Oriented points
 
