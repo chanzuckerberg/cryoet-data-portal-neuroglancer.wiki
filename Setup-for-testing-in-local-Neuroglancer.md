@@ -46,7 +46,7 @@ This command compiles the source code and prepares the application for local exe
 After building Neuroglancer, you can start the local server with the following command:
 
 ```bash
-npm start
+npm run dev-server
 ```
 
 By default, this will start the server on port 8080.
