@@ -79,4 +79,19 @@ Similarly, you can specify the local directory where your image volumes and anno
 python cors_webserver.py --directory ~/test_data
 ```
 
+## Alternative Python file server
 
+A generic CORS webserver as above works well for most purposes, but can fail to correctly serve some data types at times. If the data isn't showing, but you expect it should, try using a different local server. For example, `cloudvolume` provides one:
+
+```
+from cloudvolume import CloudVolume
+
+FILEPATH = (
+    r"file://path-to-precomputed-data"
+) # The one that contains the info file
+
+cv = CloudVolume(FILEPATH)
+cv.viewer(port=1031)
+```
+
+And then `precomputed://http://localhost:1031` would be an accessible source in neuroglancer.
