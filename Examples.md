@@ -561,3 +561,103 @@ volume.viewer(port=1337)
 ```
 
 </details>
+
+## Converting a GLB mesh file to a precomputed mesh and creating a state
+
+```Python
+import json
+from pathlib import Path
+
+from cryoet_data_portal_neuroglancer.io import load_glb_file
+from cryoet_data_portal_neuroglancer.precompute.mesh import (
+    generate_multiresolution_mesh,
+)
+from cryoet_data_portal_neuroglancer.state_generator import (
+    generate_mesh_layer,
+)
+
+MESH_PATH = Path(
+    r"/media/starfish/LargeSSD/data/cryoET/data/meshes-oriented/atpase.glb"
+)
+OUTPUT_PATH = Path(r"/media/starfish/LargeSSD/data/cryoET/data/converted-01122021/")
+SOURCE = "http://localhost:1337"
+
+# Load and convert the mesh to a precomputed format
+scene = load_glb_file(MESH_PATH)
+generate_multiresolution_mesh(
+    scene, OUTPUT_PATH / "glb_mesh_converted", min_mesh_chunk_dim=16, max_lod=2
+)
+
+# Create the JSON layer state for the mesh
+layer_json = generate_mesh_layer(
+    source=SOURCE,
+    name="Test mesh",
+    color="#FFFF00",
+    scale=0.784 * 1e-9,
+)
+json.dump(layer_json, open("mesh.json", "w"), indent=2)
+
+# To serve the mesh, can run something like:
+from cloudvolume import CloudVolume
+
+volume = CloudVolume(f"file://{(OUTPUT_PATH / 'glb_mesh_converted').resolve()}")
+volume.viewer(port=1337)
+```
+
+<details>
+<summary>See JSON state for this layer</summary>
+
+```JSON
+{
+  "type": "segmentation",
+  "name": "Test mesh",
+  "source": {
+    "url": "precomputed://http://localhost:1337",
+    "transform": {
+      "outputDimensions": {
+        "x": [
+          7.840000000000001e-10,
+          "m"
+        ],
+        "y": [
+          7.840000000000001e-10,
+          "m"
+        ],
+        "z": [
+          7.840000000000001e-10,
+          "m"
+        ]
+      },
+      "inputDimensions": {
+        "x": [
+          7.840000000000001e-10,
+          "m"
+        ],
+        "y": [
+          7.840000000000001e-10,
+          "m"
+        ],
+        "z": [
+          7.840000000000001e-10,
+          "m"
+        ]
+      }
+    },
+    "subsources": {
+      "default": true,
+      "mesh": true
+    },
+    "enableDefaultSubsources": false
+  },
+  "tab": "rendering",
+  "selectedAlpha": 1,
+  "hoverHighlight": false,
+  "segments": [
+    1
+  ],
+  "segmentDefaultColor": "#FFFF00",
+  "visible": true
+}
+```
+
+</details>
