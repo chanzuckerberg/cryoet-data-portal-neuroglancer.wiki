@@ -675,7 +675,7 @@ from cryoet_data_portal_neuroglancer.state_generator import (
     generate_segmentation_mask_layer,
 )
 
-# Set up logging to debug level
+# Set up logging to info level
 logging.basicConfig(level=logging.INFO, force=True)
 
 INPUT_FILENAME = r"/media/starfish/LargeSSD/data/cryoET/data/00004_MT_ground_truth_zarr"
