@@ -215,7 +215,7 @@ json.dump(json_output, open("image_volume_layer.json", "w"), indent=2)
 
 </details>
 
-## Converting a set of oriented points and creating a state
+## Converting a set of oriented points as annotations and creating a state
 
 ```Python
 
@@ -327,7 +327,7 @@ json.dump(output, "output.json")
 
 </details>
 
-## Converting a set of points and creating a state
+## Converting a set of non-oriented points as annotations and creating a state
 
 ```Python
 
@@ -656,6 +656,111 @@ volume.viewer(port=1337)
     1
   ],
   "segmentDefaultColor": "#FFFF00",
+  "visible": true
+}
+```
+
+</details>
+
+## Converting a segmentation to a precomputed format segmentation and creating a multi-resolution mesh and related state
+
+```Python
+import json
+from pathlib import Path
+import logging
+from cryoet_data_portal_neuroglancer.precompute.segmentation_mask import (
+    encode_segmentation,
+)
+from cryoet_data_portal_neuroglancer.state_generator import (
+    generate_segmentation_mask_layer,
+)
+
+# Set up logging to debug level
+logging.basicConfig(level=logging.INFO, force=True)
+
+INPUT_FILENAME = r"/media/starfish/LargeSSD/data/cryoET/data/00004_MT_ground_truth_zarr"
+OUTPUT_PATH = Path(r"/media/starfish/LargeSSD/data/cryoET/data/new_MT_converted_mesh/")
+SOURCE = "http://localhost:1337"
+
+encode_segmentation(
+    filename=INPUT_FILENAME,
+    output_path=OUTPUT_PATH,
+    resolution=(1.048, 1.048, 1.048),
+    max_lod=2,
+    include_mesh=True,
+    delete_existing=True,
+    fast_bounding_box=True,
+    max_simplification_error_in_voxels=4,
+    min_mesh_chunk_dim=8,
+)
+
+layer_json = generate_segmentation_mask_layer(
+    source=SOURCE,
+    name="Test segmentation with mesh",
+    scale=1.048,
+    color="#FF0000",
+)
+json.dump(layer_json, open("segmentation_with_mesh.json", "w"), indent=2)
+
+# To serve the segmentation, can run something like:
+from cloudvolume import CloudVolume
+
+volume = CloudVolume(f"file://{OUTPUT_PATH.resolve()}")
+volume.viewer(port=1337)
+```
+
+<details>
+<summary>See JSON state for this layer</summary>
+
+```JSON
+{
+  "type": "segmentation",
+  "name": "Test segmentation with mesh",
+  "source": {
+    "url": "precomputed://http://localhost:1337",
+    "transform": {
+      "outputDimensions": {
+        "x": [
+          1.048,
+          "m"
+        ],
+        "y": [
+          1.048,
+          "m"
+        ],
+        "z": [
+          1.048,
+          "m"
+        ]
+      },
+      "inputDimensions": {
+        "x": [
+          1.048,
+          "m"
+        ],
+        "y": [
+          1.048,
+          "m"
+        ],
+        "z": [
+          1.048,
+          "m"
+        ]
+      }
+    },
+    "subsources": {
+      "default": true,
+      "mesh": true
+    },
+    "enableDefaultSubsources": false
+  },
+  "tab": "rendering",
+  "selectedAlpha": 1,
+  "hoverHighlight": false,
+  "segments": [
+    1
+  ],
+  "segmentDefaultColor": "#FF0000",
   "visible": true
 }
 ```
