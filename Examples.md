@@ -692,6 +692,7 @@ encode_segmentation(
     fast_bounding_box=True,
     max_simplification_error_in_voxels=4,
     min_mesh_chunk_dim=8,
+    labels_dict={1: "mitochondria membrane"},
 )
 
 layer_json = generate_segmentation_mask_layer(
@@ -766,3 +767,7 @@ volume.viewer(port=1337)
 ```
 
 </details>
+
+## Converting multiple meshes into a single precomputed mesh and creating a state
+
+See the file at `manual_tests/many_mesh_to_precompute.py` for an example of how to convert multiple meshes into a single precomputed mesh and create a state for it.
