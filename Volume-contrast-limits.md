@@ -25,11 +25,9 @@ def compute_contrast_limits(
     ...
 ```
 
-NOTE: Setting the z_radius to 5 slices may be a reasonable choice for the GMM method also, but currently the GMM method operates on the full volume.
-
 - `data`: The input data, which can be a Dask array or a NumPy array.
 - `method`: The method to use for calculating the contrast limits. Can be either `"gmm"` or `"cdf"`.
-- `z_radius`: The radius to clip the data along the z-axis from the centre. Currently set to `"auto"` which disables this for the GMM method, but clips 10 slices from the centre for the CDF method.
+- `z_radius`: The radius to clip the data along the z-axis from the centre. Currently set to `"auto"` which allows more slices to be used for the GMM than the CDF method.
 - `downsampling_ratio`: The ratio to downsample the data by. This is used to speed up the calculation of the contrast limits. The default is 0.3, which means that 30% of the data is randomly sampled. The sampling is performed after the optional clipping along the z-axis.
 
 ## Example
